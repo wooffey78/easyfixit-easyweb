@@ -1,0 +1,68 @@
+# =============================================================
+# www.easyfixit-smartphone.com — configuration Apache (OVH)
+# Site unique : portail + /easyfixit/ + /easyweb/
+# =============================================================
+
+Options -Indexes -MultiViews
+DirectoryIndex index.html
+AddDefaultCharset UTF-8
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # ── 1. Adresse canonique : https://www.… ─────────────────
+    # Toute requête arrive sur une seule adresse, celle déclarée
+    # dans les balises canonical, le sitemap et Search Console.
+    RewriteCond %{HTTPS} off [OR]
+    RewriteCond %{HTTP_HOST} !^www\. [NC]
+    RewriteRule ^ https://www.easyfixit-smartphone.com%{REQUEST_URI} [R=301,L]
+
+    # ── 2. Anciennes adresses (avant la refonte) ─────────────
+    RewriteRule ^services\.html$        /easyfixit/services.html        [R=301,L]
+    RewriteRule ^fonctionnement\.html$  /easyfixit/fonctionnement.html  [R=301,L]
+    RewriteRule ^zone\.html$            /easyfixit/atelier.html         [R=301,L]
+    RewriteRule ^marques\.html$         /easyfixit/marques.html         [R=301,L]
+    RewriteRule ^contact\.html$         /easyfixit/contact.html         [R=301,L]
+    RewriteRule ^cgv\.html$             /easyfixit/cgv.html             [R=301,L]
+    RewriteRule ^docs/(.*)$             /easyfixit/docs/$1              [R=301,L]
+
+    # L'ancienne page « zone d'intervention » devient « atelier »
+    RewriteRule ^easyfixit/zone\.html$  /easyfixit/atelier.html         [R=301,L]
+
+    # Ancien domaine EasyWeb-Dev (à activer s'il pointe ici)
+    # RewriteCond %{HTTP_HOST} ^(www\.)?easyweb-dev\.com$ [NC]
+    # RewriteRule ^(.*)$ https://www.easyfixit-smartphone.com/easyweb/$1 [R=301,L]
+</IfModule>
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml
+    AddOutputFilterByType DEFLATE application/javascript text/javascript
+    AddOutputFilterByType DEFLATE application/json application/xml
+    AddOutputFilterByType DEFLATE image/svg+xml application/manifest+json
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css                "access plus 7 days"
+    ExpiresByType application/javascript  "access plus 7 days"
+    ExpiresByType font/woff2              "access plus 1 year"
+    ExpiresByType image/png               "access plus 1 month"
+    ExpiresByType image/jpeg              "access plus 1 month"
+    ExpiresByType image/svg+xml           "access plus 1 month"
+    ExpiresByType application/pdf         "access plus 1 month"
+    ExpiresByType text/html               "access plus 0 seconds"
+</IfModule>
+
+<IfModule mod_mime.c>
+    AddType image/svg+xml .svg
+    AddType font/woff2 .woff2
+</IfModule>

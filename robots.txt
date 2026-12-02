@@ -1,0 +1,10 @@
+# robots.txt — www.easyfixit-smartphone.com
+# Un seul site pour deux activités : EasyFixit et EasyWeb-Dev.
+
+User-agent: *
+Allow: /
+
+# Page technique
+Disallow: /404.html
+
+Sitemap: https://www.easyfixit-smartphone.com/sitemap.xml

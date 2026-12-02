@@ -1,0 +1,13 @@
+# Systèmes de fichiers
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs
+.vscode/
+.idea/
+*.swp
+
+# Sauvegardes locales
+*.bak
+*.zip
