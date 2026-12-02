@@ -61,10 +61,29 @@ assets/
   img/                          logo et aperçus des deux sites
 ```
 
-## 3. Mise en ligne sur OVH (FileZilla)
+## 3. Mise en ligne sur OVH (automatique, recommandée)
+
+Le dépôt contient un envoi automatique (`.github/workflows/deploy-ovh.yml`) : à chaque
+modification poussée sur `main`, ou en cliquant sur **Run workflow** dans l'onglet **Actions**,
+les fichiers du dépôt partent directement dans `/home/www`.
+
+À configurer une seule fois : **Settings → Secrets and variables → Actions**, puis
+
+- onglet *Secrets*, bouton *New repository secret* :
+  - `FTP_SERVER` = `ftp.cluster121.hosting.ovh.net`
+  - `FTP_USERNAME` = `easyfie`
+  - `FTP_PASSWORD` = le mot de passe FTP OVH
+- onglet *Variables* (facultatif) : `FTP_DIR` si le site n'est pas dans `/home/www`.
+
+L'envoi utilise le FTP (port 21) : l'automatisation ne passe pas par le SFTP (port 22).
+Il **n'efface rien** sur le serveur : les fichiers présents en ligne et absents du dépôt
+(statistiques, `.well-known`, sauvegardes) sont conservés, seuls les fichiers du dépôt
+remplacent les anciens. Le journal détaillé de chaque envoi est visible dans l'onglet *Actions*.
+
+## 3 bis. Mise en ligne manuelle (FileZilla)
 
 1. Dans FileZilla : hôte `ftp.cluster121.hosting.ovh.net`, utilisateur `easyfie`, port **22**
-   (SFTP), mot de passe OVH.
+   (SFTP) ou 21 (FTP), mot de passe OVH.
 2. **Sauvegarder l'existant** : télécharger tout le contenu de `/home/www` sur l'ordinateur
    avant de le remplacer.
 3. Se placer dans `/home/www`, puis envoyer le contenu de ce dossier (et non le dossier
@@ -92,10 +111,11 @@ assets/
 
 Ces points ne peuvent pas être inventés ; ils sont à confirmer ou à compléter :
 
-1. **Médiateur de la consommation** — les mentions légales et les conditions de vente indiquent
-   qu'un médiateur est compétent et que ses coordonnées figurent sur les devis et factures.
-   Dès que l'adhésion est confirmée (Société de la Médiation Professionnelle ou autre), ajouter
-   sa dénomination, son adresse et son site dans les trois pages concernées.
+1. **Médiateur de la consommation** — renseigné : Société de la Médiation Professionnelle (SMP),
+   Alteritae, 5 rue Salvaing, 12000 Rodez, `saisine@mediateur-consommation-smp.fr`,
+   <https://www.mediateur-consommation-smp.fr>, saisine sous deux mois après réclamation écrite.
+   À vérifier de votre côté : que l'adhésion à la SMP est en cours de validité, la mention
+   n'étant légitime que si la convention est signée.
 2. **Assurance responsabilité civile professionnelle** — une clause générique est présente
    (« références communiquées sur simple demande »). Ajouter le nom de l'assureur et le numéro
    de police si vous souhaitez les afficher.

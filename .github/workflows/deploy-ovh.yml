@@ -1,0 +1,67 @@
+name: Mise en ligne sur OVH
+
+# Envoie le contenu du dépôt dans /home/www de l'hébergement OVH.
+# Déclenchement : automatique à chaque envoi sur main, ou manuel (onglet Actions > Run workflow).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-ovh
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Envoi FTP vers OVH
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Vérifier que les identifiants sont enregistrés
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          manquant=0
+          for nom in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            if [ -z "${!nom}" ]; then
+              echo "::error::$nom n'est pas défini. Settings > Secrets and variables > Actions > Secrets : ajouter $nom."
+              manquant=1
+            fi
+          done
+          exit $manquant
+
+      - name: Récupérer le site
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Installer lftp
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lftp
+
+      - name: Envoyer les fichiers
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ vars.FTP_DIR || '/home/www' }}
+        run: |
+          export LFTP_PASSWORD="$FTP_PASSWORD"
+          lftp -u "$FTP_USERNAME" "$FTP_SERVER" -e "
+          set dns:order \"inet inet6\";
+          set ftp:ssl-allow yes;
+          set ftp:ssl-force no;
+          set ssl:verify-certificate no;
+          set net:max-retries 3;
+          set net:timeout 30;
+          set cmd:fail-exit yes;
+          set mirror:parallel-transfer-count 3;
+          mirror -R --no-perms --verbose --exclude .git/ --exclude .github/ --exclude .gitignore --exclude README.md --exclude-glob '*.zip' ./ $FTP_DIR/;
+          bye"
+
+      # Aucune suppression n'est faite sur le serveur (pas d'option --delete) :
+      # les fichiers déjà en ligne et absents du dépôt (statistiques, .well-known,
+      # sauvegardes) restent intacts ; les fichiers du dépôt écrasent les anciens.
