@@ -10,14 +10,30 @@ AddDefaultCharset UTF-8
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # ── 1. Adresse canonique : https://www.… ─────────────────
+    # ── 1. Ancien domaine easyweb-dev.com ────────────────────
+    # Le domaine est conservé (clients, cartes de visite, liens
+    # existants) mais tout part vers le site unique. Cette règle
+    # est placée AVANT l'adresse canonique : sinon la règle 2
+    # capterait le domaine et renverrait la racine du site.
+    # Une page de l'ancien site (tarifs.html, contact.html…) est
+    # renvoyée vers la même page dans /easyweb/ ; une adresse qui
+    # pointe déjà vers la nouvelle arborescence est renvoyée telle
+    # quelle ; la racine arrive sur la page EasyWeb-Dev.
+    RewriteCond %{HTTP_HOST} ^(www\.)?easyweb-dev\.com$ [NC]
+    RewriteCond %{REQUEST_URI} !^/(easyweb|easyfixit|assets|404\.html|mentions-legales\.html|favicon\.svg|robots\.txt|sitemap\.xml)(/|$)
+    RewriteRule ^(.*)$ https://www.easyfixit-smartphone.com/easyweb/$1 [R=301,L]
+
+    RewriteCond %{HTTP_HOST} ^(www\.)?easyweb-dev\.com$ [NC]
+    RewriteRule ^ https://www.easyfixit-smartphone.com%{REQUEST_URI} [R=301,L]
+
+    # ── 2. Adresse canonique : https://www.… ─────────────────
     # Toute requête arrive sur une seule adresse, celle déclarée
     # dans les balises canonical, le sitemap et Search Console.
     RewriteCond %{HTTPS} off [OR]
     RewriteCond %{HTTP_HOST} !^www\. [NC]
     RewriteRule ^ https://www.easyfixit-smartphone.com%{REQUEST_URI} [R=301,L]
 
-    # ── 2. Anciennes adresses (avant la refonte) ─────────────
+    # ── 3. Anciennes adresses (avant la refonte) ─────────────
     RewriteRule ^services\.html$        /easyfixit/services.html        [R=301,L]
     RewriteRule ^fonctionnement\.html$  /easyfixit/fonctionnement.html  [R=301,L]
     RewriteRule ^zone\.html$            /easyfixit/atelier.html         [R=301,L]
@@ -28,10 +44,6 @@ AddDefaultCharset UTF-8
 
     # L'ancienne page « zone d'intervention » devient « atelier »
     RewriteRule ^easyfixit/zone\.html$  /easyfixit/atelier.html         [R=301,L]
-
-    # Ancien domaine EasyWeb-Dev (à activer s'il pointe ici)
-    # RewriteCond %{HTTP_HOST} ^(www\.)?easyweb-dev\.com$ [NC]
-    # RewriteRule ^(.*)$ https://www.easyfixit-smartphone.com/easyweb/$1 [R=301,L]
 </IfModule>
 
 ErrorDocument 404 /404.html

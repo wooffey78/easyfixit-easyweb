@@ -60,7 +60,12 @@ jobs:
           set cmd:fail-exit yes;
           set mirror:parallel-transfer-count 3;
           mirror -R --no-perms --verbose --exclude .git/ --exclude .github/ --exclude .gitignore --exclude README.md --exclude-glob '*.zip' ./ $FTP_DIR/;
+          put .htaccess -o $FTP_DIR/.htaccess;
           bye"
+
+      # Le .htaccess est renvoyé explicitement : les fichiers cachés ne sont pas
+      # garantis par le miroir, et sans lui ni les redirections (dont celle de
+      # easyweb-dev.com) ni les en-têtes de sécurité ne sont appliqués.
 
       # Aucune suppression n'est faite sur le serveur (pas d'option --delete) :
       # les fichiers déjà en ligne et absents du dépôt (statistiques, .well-known,
